@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Edukasi: Matematika di Balik Judi Online</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #f87171;
+      --success: #4ade80;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    .disclaimer {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid var(--warn);
+      color: var(--warn);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    }
+    h1 { font-size: 1.4rem; margin: 0 0 6px; }
+    h2 { font-size: 1.1rem; margin: 0 0 10px; color: var(--accent); }
+    p { margin: 0 0 10px; color: var(--muted); font-size: 0.95rem; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: rgba(15, 23, 42, 0.6);
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-val { font-size: 1.1rem; font-weight: 700; margin-top: 2px; }
+    .neg { color: var(--danger); }
+    .pos { color: var(--success); }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label { font-size: 0.85rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    input[type="number"], input[type="range"] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: var(--text);
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      flex: 1;
+      min-width: 100px;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #0f172a;
+    }
+    button.secondary { background: #334155; color: var(--text); }
+    canvas {
+      width: 100%;
+      height: 240px;
+      background: #0f172a;
+      border-radius: 8px;
+      display: block;
+    }
+    .log {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 10px;
+      min-height: 20px;
+    }
+    ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.92rem; }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="disclaimer">
+      <strong>SIMULASI EDUKASI:</strong> Halaman ini <strong>bukan</strong> aplikasi judi asli dan tidak memakai uang sungguhan. Tujuannya menunjukkan secara matematis mengapa pemain pasti rugi dalam jangka panjang.
+    </div>
+
+    <div class="card">
+      <h1>Mengapa "Bandar" Selalu Menang?</h1>
+      <p>Coba simulasikan 10, 50, atau 100 putaran dengan <em>house edge</em> (keuntungan bandar) di bawah ini dan perhatikan arah grafik saldo bersihmu.</p>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Total Putaran</div>
+          <div class="stat-val" id="rounds">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Untung / Rugi Bersih</div>
+          <div class="stat-val" id="net">Rp 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Uang Diputar</div>
+          <div class="stat-val" id="wagered">Rp 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Ekspektasi Rugi (Teori)</div>
+          <div class="stat-val neg" id="expected">Rp 0</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div>
+          <label for="bet">Nominal per Putaran (Rp)</label>
+          <input type="number" id="bet" value="10000" min="1000" step="1000" />
+        </div>
+        <div>
+          <label for="edge">House Edge: <span id="edgeLabel">8%</span> (RTP <span id="rtpLabel">92%</span>)</label>
+          <input type="range" id="edge" min="2" max="20" value="8" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button onclick="simulate(1)">Main 1x</button>
+        <button onclick="simulate(10)">Main 10x</button>
+        <button onclick="simulate(100)">Main 100x</button>
+        <button class="secondary" onclick="resetSim()">Reset</button>
+      </div>
+      <div class="log" id="log">Tekan tombol di atas untuk mulai simulasi.</div>
+    </div>
+
+    <div class="card">
+      <h2>Grafik Untung / Rugi Kumulatif</h2>
+      <p>Garis putus-putus adalah titik impas (Rp 0). Garis merah menunjukkan hasil nyata, garis biru putus-putus adalah kerugian matematis yang diharapkan.</p>
+      <canvas id="chart" width="680" height="240"></canvas>
+    </div>
+
+    <div class="card">
+      <h2>Penjelasan Singkat: House Edge &amp; Jebakan Psikologis</h2>
+      <ul>
+        <li><strong>Apa itu House Edge?</strong> Persentase rata-rata dari setiap taruhan yang secara matematis pasti masuk ke kantong bandar. Jika RTP (<em>Return to Player</em>) 92%, artinya rata-rata setiap Rp 100.000 yang kamu putar, Rp 8.000 hilang menjadi keuntungan sistem.</li>
+        <li><strong>Menang di Awal Bukan Tanda "Gacor":</strong> Dalam sedikit putaran (1–10x), keberuntungan acak bisa membuatmu sempat untung. Tapi semakin sering bermain, <em>Hukum Bilangan Besar</em> menarik saldomu turun mengikuti garis biru ekspektasi rugi.</li>
+        <li><strong>Jebakan "Near-Miss" (Hampir Menang):</strong> Banyak tampilan game sengaja memunculkan simbol yang hampir cocok agar pemain merasa "sedikit lagi menang" dan terus menambah deposit.</li>
+        <li><strong>Skema Penipuan Tambahan:</strong> Di luar matematika yang sudah merugikan, banyak situs ilegal memanipulasi hasil, membatasi penarikan (<em>withdraw</em>), atau memaksa syarat <em>turnover</em> tinggi.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    let history = [0];
+    let expectedHistory = [0];
+    let totalWagered = 0;
+    let netProfit = 0;
+
+    const roundsEl = document.getElementById('rounds');
+    const netEl = document.getElementById('net');
+    const wageredEl = document.getElementById('wagered');
+    const expectedEl = document.getElementById('expected');
+    const edgeInput = document.getElementById('edge');
+    const edgeLabel = document.getElementById('edgeLabel');
+    const rtpLabel = document.getElementById('rtpLabel');
+    const betInput = document.getElementById('bet');
+    const logEl = document.getElementById('log');
+    const canvas = document.getElementById('chart');
+    const ctx = canvas.getContext('2d');
+
+    edgeInput.addEventListener('input', () => {
+      const e = Number(edgeInput.value);
+      edgeLabel.textContent = e + '%';
+      rtpLabel.textContent = (100 - e) + '%';
+    });
+
+    function formatRp(num) {
+      const sign = num < 0 ? '-' : '';
+      return sign + 'Rp ' + Math.abs(Math.round(num)).toLocaleString('id-ID');
+    }
+
+    function simulate(n) {
+      const bet = Math.max(1000, Number(betInput.value) || 10000);
+      const edge = Number(edgeInput.value) / 100;
+      const rtp = 1 - edge;
+      const winChance = rtp / 2;
+      let wins = 0;
+
+      for (let i = 0; i < n; i++) {
+        totalWagered += bet;
+        if (Math.random() < winChance) {
+          netProfit += bet;
+          wins++;
+        } else {
+          netProfit -= bet;
+        }
+        history.push(netProfit);
+        expectedHistory.push(-totalWagered * edge);
+      }
+
+      updateUI();
+      logEl.textContent = `Baru saja mensimulasikan ${n} putaran: menang ${wins}x, kalah ${n - wins}x.`;
+    }
+
+    function resetSim() {
+      history = [0];
+      expectedHistory = [0];
+      totalWagered = 0;
+      netProfit = 0;
+      updateUI();
+      logEl.textContent = 'Simulasi di-reset. Silakan coba lagi.';
+    }
+
+    function updateUI() {
+      const rounds = history.length - 1;
+      roundsEl.textContent = rounds;
+      netEl.textContent = formatRp(netProfit);
+      netEl.className = 'stat-val ' + (netProfit >= 0 ? 'pos' : 'neg');
+      wageredEl.textContent = formatRp(totalWagered);
+      expectedEl.textContent = formatRp(expectedHistory[expectedHistory.length - 1]);
+      drawChart();
+    }
+
+    function drawChart() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const pad = 28;
+      ctx.clearRect(0, 0, w, h);
+
+      const allVals = history.concat(expectedHistory, [0]);
+      const minVal = Math.min(...allVals);
+      const maxVal = Math.max(...allVals);
+      const range = Math.max(maxVal - minVal, 20000);
+
+      const xStep = (w - pad * 2) / Math.max(1, history.length - 1);
+      const yMap = v => h - pad - ((v - minVal) / range) * (h - pad * 2);
+
+      const zeroY = yMap(0);
+      ctx.save();
+      ctx.strokeStyle = '#475569';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(pad, zeroY);
+      ctx.lineTo(w - pad, zeroY);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px system-ui';
+      ctx.fillText('Rp 0', 4, zeroY + 4);
+
+      if (history.length < 2) return;
+
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      expectedHistory.forEach((v, i) => {
+        const x = pad + i * xStep;
+        const y = yMap(v);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = '#f87171';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      history.forEach((v, i) => {
+        const x = pad + i * xStep;
+        const y = yMap(v);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
